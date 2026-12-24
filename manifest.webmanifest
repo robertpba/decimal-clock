@@ -1,7 +1,7 @@
 {
   "name": "Decimal Clock",
   "short_name": "Decimal Clock",
-  "description": "A decimal clock and Badí‘ calendar companion.",
+  "description": "A simple 100-hour decimal clock.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
