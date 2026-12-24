@@ -18,4 +18,4 @@ This is a **100-hour decimal clock**, not the historical French Revolutionary 10
 4. Open the published Pages URL. The manifest and service worker use relative paths, so the app works from a project subpath.
 
 ## License
-No license has been specified yet.
+This project is licensed under the [MIT License](LICENSE).
