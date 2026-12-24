@@ -1,0 +1,13 @@
+{
+  "name": "Decimal Clock",
+  "short_name": "Decimal Clock",
+  "description": "A decimal clock and Badí‘ calendar companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#17243a",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
