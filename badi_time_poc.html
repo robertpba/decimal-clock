@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2eb">
+<title>Badí‘ Time — Decimal clock & calendar</title>
+<style>
+:root{--bg:#f5f2eb;--panel:#fffdf8;--ink:#252923;--muted:#73786e;--line:#e6e1d7;--accent:#53745f;--accent2:#dce8dc;--shadow:0 12px 35px rgba(48,55,43,.07)}
+[data-theme="dark"]{--bg:#171c19;--panel:#222a25;--ink:#edf1e9;--muted:#aab4a8;--line:#39443c;--accent:#a9c8ae;--accent2:#2e4033;--shadow:0 12px 35px rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s}
+.wrap{max-width:980px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:var(--accent2);display:grid;place-items:center;color:var(--accent);font-size:23px}
+h1{font-size:19px;letter-spacing:.01em;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:1px}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}.theme{font-size:19px;width:43px;height:43px;padding:0}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.time{font-size:clamp(48px,10vw,82px);font-variant-numeric:tabular-nums;letter-spacing:-.055em;font-weight:650;line-height:1.15;margin:12px 0 2px}
+.fraction{font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:650}
+.conventional{color:var(--muted);font-size:13px;margin-top:8px}
+.progress{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin:22px auto 0;max-width:520px}
+.progress>div{height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .25s}
+.daylabels{display:flex;justify-content:space-between;max-width:520px;margin:7px auto 0;color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{font-size:14px;margin:0 0 15px;letter-spacing:.02em}
+.date{font-size:28px;font-weight:650;letter-spacing:-.03em;margin:5px 0}
+.detail{color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:var(--accent2);color:var(--accent);border-radius:30px;padding:5px 10px;font-size:11px;font-weight:700;margin-top:12px}
+.controls{display:grid;gap:13px}.control label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.control select{width:100%}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:7px}.segment button{font-size:13px;padding:11px 8px}.segment button.active{background:var(--accent2);border-color:var(--accent);color:var(--accent);font-weight:700}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px}
+.months{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:4px;margin-top:15px}
+.months span{font-size:9px;text-align:center;padding:5px 0;border-radius:5px;background:var(--bg);color:var(--muted)}
+.months span.current{background:var(--accent);color:white;font-weight:700}
+.footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:680px){.wrap{padding:18px 13px 35px}.grid{grid-template-columns:1fr}.hero{padding:24px 14px}.card{padding:19px}.months{grid-template-columns:repeat(10,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand"><div class="mark">✦</div><div><h1>Badí‘ Time</h1><div class="sub">A decimal clock for the Badí‘ calendar</div></div></div>
+    <button class="theme" id="themeBtn" aria-label="Toggle light and dark mode">☾</button>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow" id="clockLabel">Decimal time · sunset to sunset</div>
+    <div class="time" id="decimalClock">--:--:--</div>
+    <div class="fraction" id="dayFraction">--.----</div>
+    <div class="conventional" id="conventional">Local time --:--:--</div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="daylabels"><span id="startLabel">Sunset</span><span id="endLabel">Next sunset</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>BADÍ‘ CALENDAR</h2>
+      <div class="eyebrow" id="yearLabel">B.E.</div>
+      <div class="date" id="badiDate">—</div>
+      <div class="detail" id="gregorianDate">—</div>
+      <div class="pill" id="cycle">Váḥid — · Kull-i-Shay’ —</div>
+      <div class="months" id="monthStrip"></div>
+      <p class="note" id="calendarNote">Calendar calculation is an approximation for this proof of concept.</p>
+    </section>
+
+    <section class="card">
+      <h2>TIME & DISPLAY SETTINGS</h2>
+      <div class="controls">
+        <div class="control"><label>Start of the calendar day</label>
+          <div class="segment">
+            <button id="sunsetBtn" class="active">Sunset</button>
+            <button id="midnightBtn">Midnight</button>
+          </div>
+        </div>
+        <div class="control"><label for="location">Sunset location</label>
+          <select id="location">
+            <option value="52.15,9.95">Hildesheim, Germany</option>
+            <option value="51.51,-0.13">London, UK</option>
+            <option value="40.71,-74.01">New York, USA</option>
+            <option value="35.68,139.69">Tokyo, Japan</option>
+            <option value="19.08,72.88">Mumbai, India</option>
+            <option value="0,0">Equator, Greenwich</option>
+          </select>
+        </div>
+        <div class="control"><label for="themeSelect">Appearance</label>
+          <select id="themeSelect"><option value="system">System preference</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        </div>
+      </div>
+      <p class="note">The decimal day is divided into 100 × 100 × 100 equal units. In sunset mode, the interval runs from one local sunset to the next; in midnight mode, it runs from local midnight to midnight.</p>
+    </section>
+  </div>
+  <div class="footer">Proof of concept · Local browser time · No data is sent anywhere</div>
+</div>
+<script>
+const monthNames=["Bahá","Jalál","Jamál","‘Aẓamat","Núr","Raḥmat","Kalimát","Kamál","Asmá’","‘Izzat","Mashíyyat","‘Ilm","Qudrat","Qawl","Masá’il","Sharaf","Sulṭán","Mulk","‘Alá’"];
+const monthStrip=document.getElementById('monthStrip');
+monthNames.forEach((m,i)=>{const s=document.createElement('span');s.textContent=i+1;s.title=m;monthStrip.appendChild(s)});
+let mode='sunset', lat=52.15, lon=9.95, theme='system';
+const $=id=>document.getElementById(id);
+function pad(n){return String(n).padStart(2,'0')}
+function dateOnly(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+function sunsetUTC(date, latitude, longitude){
+  // NOAA sunrise/sunset approximation; returns a UTC Date for sunset.
+  const day=date.getDate(), month=date.getMonth()+1, year=date.getFullYear();
+  const N=Math.floor((275*month)/9)-Math.floor((month+9)/12)*(1+Math.floor((year-4*Math.floor(year/4)+2)/3))+day-30;
+  const lngHour=longitude/15, t=N+((18-lngHour)/24);
+  const M=(0.9856*t)-3.289;
+  let L=M+(1.916*Math.sin(M*Math.PI/180))+(0.020*Math.sin(2*M*Math.PI/180))+282.634;
+  L=(L%360+360)%360;
+  let RA=Math.atan(0.91764*Math.tan(L*Math.PI/180))*180/Math.PI;
+  RA=(RA%360+360)%360;
+  const Lq=Math.floor(L/90)*90, RAq=Math.floor(RA/90)*90; RA=(RA+(Lq-RAq))/15;
+  const sinDec=0.39782*Math.sin(L*Math.PI/180), cosDec=Math.cos(Math.asin(sinDec));
+  const cosH=(Math.cos(90.833*Math.PI/180)-(sinDec*Math.sin(latitude*Math.PI/180)))/(cosDec*Math.cos(latitude*Math.PI/180));
+  if(cosH>1||cosH< -1)return null;
+  const H=(Math.acos(cosH)*180/Math.PI)/15;
+  const T=H+RA-(0.06571*t)-6.622;
+  let UT=T-lngHour; UT=(UT%24+24)%24;
+  const out=new Date(Date.UTC(year,month-1,day));
+  out.setUTCHours(Math.floor(UT),Math.round((UT%1)*60),0,0);
+  return out;
+}
+function badiFor(effectiveDate){
+  // PoC approximation: Naw-Rúz is anchored to March 20 each Gregorian year.
+  // Official date can fall on March 20 or 21 based on the equinox in Tehran.
+  const y=effectiveDate.getFullYear();
+  let start=new Date(y,2,20);
+  if(effectiveDate<start){start=new Date(y-1,2,20)}
+  const by=start.getFullYear()-1843;
+  const day=Math.floor((dateOnly(effectiveDate)-dateOnly(start))/86400000)+1;
+  const leap=(new Date(start.getFullYear()+1,2,20)-new Date(start.getFullYear(),2,20))/86400000===366;
+  const inter=leap?5:4;
+  let month, dayInMonth, special='';
+  if(day<=342){month=Math.floor((day-1)/19)+1;dayInMonth=((day-1)%19)+1}
+  else if(day<=342+inter){month=0;dayInMonth=day-342;special='Ayyám-i-Há'}
+  else{month=19;dayInMonth=day-(342+inter)}
+  const name=special||monthNames[month-1];
+  const vahid=((by-1)%19)+1, kull=Math.floor((by-1)/361)+1;
+  return {by,day,month,dayInMonth,name,special,vahid,kull,inter};
+}
+function applyTheme(){
+  let chosen=theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;
+  document.documentElement.dataset.theme=chosen;
+  $('themeBtn').textContent=chosen==='dark'?'☀':'☾';
+  $('themeSelect').value=theme;
+}
+function tick(){
+  const now=new Date(), midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let start,end,elapsed,total,effective;
+  if(mode==='midnight'){
+    start=midnight;end=addDays(midnight,1);elapsed=now-start;total=end-start;
+    effective=now;
+    $('clockLabel').textContent='Decimal time · midnight to midnight';
+    $('startLabel').textContent='Midnight';$('endLabel').textContent='Next midnight';
+  }else{
+    const todaySunset=sunsetUTC(midnight,lat,lon);
+    const yesterdaySunset=sunsetUTC(addDays(midnight,-1),lat,lon);
+    const tomorrowSunset=sunsetUTC(addDays(midnight,1),lat,lon);
+    if(!todaySunset||!yesterdaySunset||!tomorrowSunset){
+      $('clockLabel').textContent='Sunset unavailable at this latitude';return;
+    }
+    if(now>=todaySunset){start=todaySunset;end=tomorrowSunset;effective=addDays(midnight,1)}
+    else{start=yesterdaySunset;end=todaySunset;effective=midnight}
+    elapsed=now-start;total=end-start;
+    $('clockLabel').textContent='Decimal time · sunset to sunset';
+    $('startLabel').textContent='Sunset';$('endLabel').textContent='Next sunset';
+  }
+  const fraction=Math.max(0,Math.min(0.999999999,elapsed/total));
+  const units=Math.floor(fraction*1000000);
+  const h=Math.floor(units/10000),m=Math.floor((units%10000)/100),s=units%100;
+  $('decimalClock').textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
+  $('dayFraction').textContent=(fraction*100).toFixed(4)+'% of day elapsed';
+  $('conventional').textContent='Local time '+now.toLocaleTimeString(undefined,{hour12:false});
+  $('progressBar').style.width=(fraction*100)+'%';
+  const b=badiFor(effective);
+  $('yearLabel').textContent=`YEAR ${b.by} B.E.`;
+  $('badiDate').textContent=`${b.dayInMonth} ${b.name} ${b.by} B.E.`;
+  $('gregorianDate').textContent=fmt(effective);
+  $('cycle').textContent=`Váḥid ${b.vahid} · Kull-i-Shay’ ${b.kull}`;
+  [...monthStrip.children].forEach((el,i)=>el.classList.toggle('current',b.month===i+1));
+  $('calendarNote').textContent=`${b.special?'Intercalary period · ':''}${b.inter} Ayyám-i-Há days this year. PoC calendar currently approximates Naw-Rúz as March 20; the official date is determined by the vernal equinox in Tehran.`;
+}
+$('sunsetBtn').onclick=()=>{mode='sunset';$('sunsetBtn').classList.add('active');$('midnightBtn').classList.remove('active');tick()};
+$('midnightBtn').onclick=()=>{mode='midnight';$('midnightBtn').classList.add('active');$('sunsetBtn').classList.remove('active');tick()};
+$('location').onchange=e=>{[lat,lon]=e.target.value.split(',').map(Number);tick()};
+$('themeSelect').onchange=e=>{theme=e.target.value;applyTheme()};
+$('themeBtn').onclick=()=>{theme=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme()};
+applyTheme();tick();setInterval(tick,100);
+</script>
+</body></html>
