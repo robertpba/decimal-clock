@@ -42,7 +42,7 @@ footer{color:var(--muted);font-size:.9rem;text-align:center;margin-top:24px}
 <section class="panel" aria-live="polite">
 <div class="eyebrow">100-hour decimal time</div>
 <div class="decimal" id="decimal-time">00:00:00</div>
-<div class="eyebrow">Equivalent local time</div>
+<div class="eyebrow">Conventional time</div>
 <div class="local" id="local-time">--:--:--</div>
 <div class="sub" id="local-date"></div>
 </section>
@@ -88,7 +88,7 @@ function buildClock(id,count,labels){
     line.setAttribute("x2",120+inner*Math.cos(angle));line.setAttribute("y2",120+inner*Math.sin(angle));
     line.setAttribute("class",major?"tick major":"tick");svg.append(line);
     if(major){
-      const value=labels==="decimal"?(i===0?100:i*10):(i===0?12:i);
+      const value=labels==="decimal"?(i===0?100:i):(i===0?12:i/5);
       const label=document.createElementNS(SVG_NS,"text");
       label.setAttribute("x",120+69*Math.cos(angle));label.setAttribute("y",120+69*Math.sin(angle));
       label.setAttribute("class","clock-number");label.textContent=value;svg.append(label);
