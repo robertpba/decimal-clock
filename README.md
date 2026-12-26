@@ -12,6 +12,28 @@ Each local civil day is divided into 1,000,000 equal parts:
 
 The digital decimal display uses the format `HH:MM:SS`. The conventional digital display shows local civil time in 24-hour format.
 
+### Conversion between the systems
+
+One decimal day and one conventional local day have the same total duration. The tables below show the equivalent durations; decimal values are expressed in decimal hours, minutes, or seconds as appropriate.
+
+**Decimal units in conventional time**
+
+| Decimal unit | Equivalent conventional duration |
+|---|---:|
+| 1 decimal hour | 14 minutes 24 seconds |
+| 1 decimal minute | 8.64 seconds |
+| 1 decimal second | 0.0864 seconds |
+
+**Conventional units in decimal time**
+
+| Conventional unit | Equivalent decimal duration |
+|---|---:|
+| 1 conventional hour | 4.166667 decimal hours |
+| 1 conventional minute | 6.944444 decimal minutes |
+| 1 conventional second | 11.574074 decimal seconds |
+
+Values in the second table are rounded to six decimal places.
+
 This is a **100-hour decimal clock**, not the historical French Revolutionary 10-hour decimal time system.
 
 ## Analog clocks
