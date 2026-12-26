@@ -20,6 +20,19 @@ button{font:inherit;color:var(--text);background:var(--panel);border:1px solid v
 .decimal{font-variant-numeric:tabular-nums;letter-spacing:.025em;font-size:clamp(2.8rem,12vw,5.6rem);line-height:1.1;font-weight:650;margin:3px 0 8px;white-space:nowrap}
 .local{font-size:clamp(1.8rem,7vw,2.7rem);font-variant-numeric:tabular-nums;font-weight:600;margin:3px 0 4px}
 .sub{color:var(--muted);font-size:.95rem}
+.clock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.clock-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 12px 12px;text-align:center}
+.clock-panel .eyebrow{margin-bottom:8px}
+.clock-face{display:block;width:100%;max-width:290px;height:auto;margin:0 auto;overflow:visible}
+.clock-face .tick{stroke:var(--muted);stroke-width:1;stroke-linecap:round}
+.clock-face .tick.major{stroke:var(--text);stroke-width:2.8}
+.clock-face .clock-number{fill:var(--text);font:600 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.clock-face .hand{stroke:var(--text);stroke-linecap:round}
+.clock-face .hour-hand{stroke-width:4.5}
+.clock-face .minute-hand{stroke-width:3}
+.clock-face .second-hand{stroke:var(--accent);stroke-width:1.6}
+.clock-face .hub{fill:var(--accent)}
+@media(max-width:420px){.clock-grid{gap:8px}.clock-panel{padding:12px 5px 8px}.clock-panel .eyebrow{font-size:.68rem;letter-spacing:.08em}.clock-face .clock-number{font-size:10px}}
 footer{color:var(--muted);font-size:.9rem;text-align:center;margin-top:24px}
 </style>
 </head>
@@ -32,6 +45,16 @@ footer{color:var(--muted);font-size:.9rem;text-align:center;margin-top:24px}
 <div class="eyebrow">Equivalent local time</div>
 <div class="local" id="local-time">--:--:--</div>
 <div class="sub" id="local-date"></div>
+</section>
+<section class="clock-grid" aria-label="Analog clocks">
+  <article class="clock-panel">
+    <div class="eyebrow">Decimal time</div>
+    <svg id="decimal-clock" class="clock-face" viewBox="0 0 240 240" role="img" aria-label="Analog decimal clock"></svg>
+  </article>
+  <article class="clock-panel">
+    <div class="eyebrow">Conventional time</div>
+    <svg id="conventional-clock" class="clock-face" viewBox="0 0 240 240" role="img" aria-label="Analog conventional clock"></svg>
+  </article>
 </section>
 <footer>A day is divided into 100 decimal hours, each containing 100 decimal minutes, each containing 100 decimal seconds.</footer>
 </main>
@@ -51,6 +74,36 @@ function zonedMidnight(y,m,d,tz){
   }
   return guess;
 }
+const SVG_NS="http://www.w3.org/2000/svg";
+function buildClock(id,count,labels){
+  const svg=$(id);
+  const circle=document.createElementNS(SVG_NS,"circle");
+  circle.setAttribute("cx","120");circle.setAttribute("cy","120");circle.setAttribute("r","104");
+  circle.setAttribute("fill","none");circle.setAttribute("stroke","var(--line)");circle.setAttribute("stroke-width","1.5");svg.append(circle);
+  for(let i=0;i<count;i++){
+    const angle=i*2*Math.PI/count-Math.PI/2,major=i%(count===100?10:5)===0;
+    const inner=major?82:91;
+    const line=document.createElementNS(SVG_NS,"line");
+    line.setAttribute("x1",120+96*Math.cos(angle));line.setAttribute("y1",120+96*Math.sin(angle));
+    line.setAttribute("x2",120+inner*Math.cos(angle));line.setAttribute("y2",120+inner*Math.sin(angle));
+    line.setAttribute("class",major?"tick major":"tick");svg.append(line);
+    if(major){
+      const value=labels==="decimal"?(i===0?100:i*10):(i===0?12:i);
+      const label=document.createElementNS(SVG_NS,"text");
+      label.setAttribute("x",120+69*Math.cos(angle));label.setAttribute("y",120+69*Math.sin(angle));
+      label.setAttribute("class","clock-number");label.textContent=value;svg.append(label);
+    }
+  }
+  for(const [name,y] of [["hour-hand",72],["minute-hand",91],["second-hand",99]]){
+    const hand=document.createElementNS(SVG_NS,"line");
+    hand.setAttribute("x1","120");hand.setAttribute("y1","120");hand.setAttribute("x2","120");hand.setAttribute("y2",String(120-y));
+    hand.setAttribute("class","hand "+name);hand.setAttribute("id",id+"-"+name);svg.append(hand);
+  }
+  const hub=document.createElementNS(SVG_NS,"circle");hub.setAttribute("cx","120");hub.setAttribute("cy","120");hub.setAttribute("r","4");hub.setAttribute("class","hub");svg.append(hub);
+}
+function setHand(id,angle){$(id).setAttribute("transform","rotate("+angle+" 120 120)");}
+buildClock("decimal-clock",100,"decimal");
+buildClock("conventional-clock",60,"conventional");
 function render(){
   const now=new Date();
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Berlin";
@@ -64,6 +117,12 @@ function render(){
   $("decimal-time").textContent=pad(hours)+":"+pad(minutes)+":"+pad(seconds);
   $("local-time").textContent=new Intl.DateTimeFormat(undefined,{timeZone:tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(now);
   $("local-date").textContent=new Intl.DateTimeFormat(undefined,{timeZone:tz,weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now)+" · "+tz;
+  setHand("decimal-clock-hour-hand",hours*3.6);
+  setHand("decimal-clock-minute-hand",(minutes+seconds/100)*3.6);
+  setHand("decimal-clock-second-hand",seconds*3.6);
+  setHand("conventional-clock-hour-hand",((p.hour%12)+p.minute/60+p.second/3600)*30);
+  setHand("conventional-clock-minute-hand",(p.minute+p.second/60)*6);
+  setHand("conventional-clock-second-hand",p.second*6);
 }
 $("theme").addEventListener("click",()=>{
   const root=document.documentElement;
